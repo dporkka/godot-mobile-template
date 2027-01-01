@@ -10,11 +10,12 @@ AAB := builds/android/game-release.aab
 IOS := builds/ios/game.xcodeproj
 G := $(GODOT) --headless --path .
 
-.PHONY: help plugin-check import config check-config lint test smoke capture apk install aab ios clean
+.PHONY: help plugin-check import config check-config lint test smoke smoke-rescue capture apk install aab ios clean
 
 help:
 	@echo "make test      config check + lint (no warnings) + GUT unit tests"
 	@echo "make smoke     headless 10 s scripted session, fails on any error/warning"
+	@echo "make smoke-rescue  full rescue mission, without changing game.cfg"
 	@echo "make capture   same session recorded to builds/captures/ (PNG frames + MP4)"
 	@echo "make apk       debug APK (arm64)           -> $(APK)"
 	@echo "make install   adb install the debug APK on the connected phone"
@@ -63,6 +64,9 @@ test: check-config lint
 
 smoke: plugin-check .godot/imported
 	GODOT=$(GODOT) SEED=$(SEED) tools/smoke.sh
+
+smoke-rescue: plugin-check .godot/imported
+	GODOT=$(GODOT) SEED=$(SEED) SMOKE_GAME=rescue tools/smoke.sh
 
 capture: plugin-check .godot/imported
 	GODOT=$(GODOT) SEED=$(SEED) tools/capture.sh

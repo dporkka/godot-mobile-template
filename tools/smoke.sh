@@ -6,9 +6,14 @@ GODOT="${GODOT:-godot}"
 SEED="${SEED:-42}"
 mkdir -p builds
 log="builds/smoke.log"
+args=()
+if [ "${SMOKE_GAME:-}" = rescue ]; then
+  log="builds/smoke-rescue.log"
+  args+=(--smoke-game=rescue)
+fi
 
 "$GODOT" --headless --path . --fixed-fps 60 -- \
-	--driver=res://tests/smoke/smoke_driver.gd --seed="$SEED" >"$log" 2>&1
+	--driver=res://tests/smoke/smoke_driver.gd --seed="$SEED" "${args[@]}" >"$log" 2>&1
 code=$?
 cat "$log"
 

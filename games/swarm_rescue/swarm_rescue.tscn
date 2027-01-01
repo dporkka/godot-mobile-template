@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/swarm_rescue/swarm_rescue.gd" id="1"]
+
+[node name="SwarmRescue" type="Node2D"]
+script = ExtResource("1")
