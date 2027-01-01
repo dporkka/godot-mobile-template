@@ -23,6 +23,7 @@ var _menu_tapped: bool = false
 var _menu_time: float = 0.0
 var _aim_offset: float = 120.0
 var _done: bool = false
+var _rescue_mode: bool = false
 
 
 func _init() -> void:
@@ -64,7 +65,10 @@ func _physics_process(delta: float) -> void:
 		_entered_game = true
 		print("smoke: entered game scene")
 	_game_time += delta
-	if _game_time >= DURATION:
+	if scene.find_child("SwarmRescue", true, false) != null:
+		_rescue_mode = true
+	var duration: float = 36.0 if _rescue_mode else DURATION
+	if _game_time >= duration:
 		_finish()
 		return
 	var game_over: GameOverScreen = scene.find_child("GameOver") as GameOverScreen
@@ -75,6 +79,12 @@ func _physics_process(delta: float) -> void:
 	var hop: Hop = scene.find_child("Hop", true, false) as Hop
 	if hop != null:
 		_autopilot(hop)
+	var rescue: SwarmRescue = scene.find_child("SwarmRescue", true, false) as SwarmRescue
+	if rescue != null and not rescue.rules.done and _game_time - _last_tap > 0.45:
+		var row: PackedInt32Array = rescue.rules.rows[rescue.rules.row_index]
+		var lane: int = row.find(SwarmRescueRules.Cell.RESCUE)
+		var size: Vector2 = get_viewport().get_visible_rect().size
+		_tap_at(Vector2((float(lane) + 0.5) * size.x / 3.0, size.y * 0.5))
 
 
 ## Taps when the player falls below an aim point inside the next gap. A hop
@@ -118,7 +128,7 @@ func _finish() -> void:
 	_done = true
 	var runs: int = SaveService.get_int("runs")
 	var problems: PackedStringArray = _logger.problems()
-	var ok: bool = _entered_game and _taps >= 10 and problems.is_empty()
+	var ok: bool = _entered_game and _taps >= 10 and problems.is_empty() and (not _rescue_mode or runs >= 1)
 	print("smoke: %s — taps=%d, runs finished=%d, errors/warnings=%d" % ["PASS" if ok else "FAIL", _taps, runs, problems.size()])
 	for problem: String in problems:
 		print("smoke:   ", problem)
