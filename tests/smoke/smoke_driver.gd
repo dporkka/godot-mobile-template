@@ -24,6 +24,7 @@ var _menu_time: float = 0.0
 var _aim_offset: float = 120.0
 var _done: bool = false
 var _rescue_mode: bool = false
+var _rescue_completed: bool = false
 
 
 func _init() -> void:
@@ -35,7 +36,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var rng_seed: int = 1
 	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--seed="):
+		if arg == "--smoke-game=rescue":
+			_rescue_mode = true
+			ProjectSettings.set_setting("game/config/scene", "res://games/swarm_rescue/swarm_rescue.tscn")
+		elif arg.begins_with("--seed="):
 			rng_seed = int(arg.trim_prefix("--seed="))
 	_rng.seed = rng_seed
 	# Never touch the real save; start every session from a clean one.
@@ -65,8 +69,11 @@ func _physics_process(delta: float) -> void:
 		_entered_game = true
 		print("smoke: entered game scene")
 	_game_time += delta
-	if scene.find_child("SwarmRescue", true, false) != null:
+	var rescue: SwarmRescue = scene.find_child("SwarmRescue", true, false) as SwarmRescue
+	if rescue != null:
 		_rescue_mode = true
+		if rescue.rules.mission_completed() and rescue.rules.score > 0:
+			_rescue_completed = true
 	var duration: float = 36.0 if _rescue_mode else DURATION
 	if _game_time >= duration:
 		_finish()
@@ -79,12 +86,10 @@ func _physics_process(delta: float) -> void:
 	var hop: Hop = scene.find_child("Hop", true, false) as Hop
 	if hop != null:
 		_autopilot(hop)
-	var rescue: SwarmRescue = scene.find_child("SwarmRescue", true, false) as SwarmRescue
 	if rescue != null and not rescue.rules.done and _game_time - _last_tap > 0.45:
 		var row: PackedInt32Array = rescue.rules.rows[rescue.rules.row_index]
 		var lane: int = row.find(SwarmRescueRules.Cell.RESCUE)
-		var size: Vector2 = get_viewport().get_visible_rect().size
-		_tap_at(Vector2((float(lane) + 0.5) * size.x / 3.0, size.y * 0.5))
+		_tap_at(rescue.lane_center(lane))
 
 
 ## Taps when the player falls below an aim point inside the next gap. A hop
@@ -128,8 +133,10 @@ func _finish() -> void:
 	_done = true
 	var runs: int = SaveService.get_int("runs")
 	var problems: PackedStringArray = _logger.problems()
-	var ok: bool = _entered_game and _taps >= 10 and problems.is_empty() and (not _rescue_mode or runs >= 1)
+	var ok: bool = _entered_game and _taps >= 10 and problems.is_empty() and (not _rescue_mode or (_rescue_completed and runs >= 1))
 	print("smoke: %s — taps=%d, runs finished=%d, errors/warnings=%d" % ["PASS" if ok else "FAIL", _taps, runs, problems.size()])
+	if _rescue_mode:
+		print("smoke: rescue mission completed=%s" % _rescue_completed)
 	for problem: String in problems:
 		print("smoke:   ", problem)
 	# Let the audio thread release stopped playbacks (real time, not game

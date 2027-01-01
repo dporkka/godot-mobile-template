@@ -55,3 +55,7 @@ func advance(delta: float) -> void:
 		row_index += 1
 		if row_index == ROW_COUNT:
 			done = true
+
+
+func mission_completed() -> bool:
+	return done and row_index == ROW_COUNT and fleet > 0

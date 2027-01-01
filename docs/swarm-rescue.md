@@ -10,6 +10,10 @@ or after the final sector. The fleet is capped at 72 so render work is bounded.
 
 ## Try it locally
 
+Run `make smoke-rescue` to exercise a complete mission in the existing shell
+without changing the default project configuration. The test fails on an early
+loss even if a game-over screen was reached.
+
 Keep the default Hop demo as-is in the canonical template. In a disposable
 checkout, change only `[game] scene` in `game.cfg` to
 `res://games/swarm_rescue/swarm_rescue.tscn`, then run:
@@ -31,7 +35,7 @@ and game branding before any store release. Ads and purchases stay disabled.
 - Presentation and input: `games/swarm_rescue/swarm_rescue.gd`.
 - The existing game shell handles pause, retry, score persistence, and analytics.
 - GUT tests exercise route reproducibility, bounds, terminal behavior, and
-  completion signaling. The existing smoke driver supports either demo (10 seconds for Hop, 36 seconds and a completed run for Swarm Rescue).
+  completion signaling. The existing smoke driver supports either demo (10 seconds for Hop, 36 seconds and a completed mission for Swarm Rescue). CI runs both.
 - All art is original programmatic geometry. No third-party game assets,
   SDKs, music, real ad IDs, credentials, or new network integrations are added.
 

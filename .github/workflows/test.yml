@@ -53,6 +53,9 @@ jobs:
       - name: make smoke
         run: make smoke GODOT="$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
 
+      - name: make smoke-rescue
+        run: make smoke-rescue GODOT="$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+
       - name: Upload logs on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -60,5 +63,6 @@ jobs:
           name: test-logs
           path: |
             builds/smoke.log
+            builds/smoke-rescue.log
             builds/test-results.xml
           if-no-files-found: ignore
